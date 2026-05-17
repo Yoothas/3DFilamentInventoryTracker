@@ -1,0 +1,42 @@
+# Python runtime and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Local logs, backups, and generated review artifacts
+logs/
+backups/
+dist/
+baseline_snapshots/
+sim_test.py
+verify_groups.py
+query_filaments.py
+REVIEW_POLISH_PROGRESS.md
+3.10)
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# Persisted secrets and auth/runtime state
+data/session_secret.txt
+data/api_key.txt
+data/admin_api_key.txt
+data/users.json
+data/idempotency_cache.json
+data/filaments.json
+data/change_requests.json
+
+# Keep the data directory itself available for fresh setups
+!data/.gitkeep
+
+# Optional local Caddy binaries if you drop them into the project folder
+caddy.exe
+caddy/

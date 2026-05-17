@@ -1,0 +1,21 @@
+{
+  "typeCheckingMode": "standard",
+  "reportMissingTypeStubs": false,
+  "reportUnknownMemberType": false,
+  "reportUnknownParameterType": false,
+  "reportUnknownArgumentType": false,
+  "reportUnknownVariableType": false,
+  "reportPartiallyUnknownFunctionType": false,
+  "reportGeneralTypeIssues": true,
+  "reportOptionalMemberAccess": true,
+  "reportOptionalSubscript": true,
+  "reportConstantRedefinition": true,
+  "reportInvalidTypeForm": true,
+  "reportIncompatibleMethodOverride": true,
+  "exclude": [
+    "HEX_COLOR_DETECTION_TEST.py",
+    "HEX_COLOR_DETECTION_VALIDATION.py",
+    "QUICK_REFERENCE_HEX_FIX.py"
+  ],
+  "stubPath": "."
+}

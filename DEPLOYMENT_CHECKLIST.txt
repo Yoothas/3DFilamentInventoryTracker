@@ -1,0 +1,219 @@
+================================================================================
+3D FILAMENT INVENTORY - DEPLOYMENT CHECKLIST
+================================================================================
+
+SYSTEM REQUIREMENTS
+- Windows 10/11 (PowerShell 5.1+)
+- Python 3.10, 3.11, 3.12, or 3.13
+  (The setup script automatically detects and uses the newest available)
+- Internet connection (for initial pip package downloads)
+- ~500MB free disk space (virtual environment + dependencies)
+
+BEFORE YOU START
+- Download/transfer filament-inventory-runtime.zip to the host PC
+- Extract the ZIP to a location (example: C:\Programs\filament-inventory\)
+- Note: Do NOT copy from a network drive while running setup
+
+STEP 1: VERIFY PYTHON IS INSTALLED
+================================================================================
+
+Check if Python is available:
+
+  powershell> py --version
+  
+  Expected output: Python 3.10, 3.11, 3.12, or 3.13
+
+If Python is not installed:
+  1. Download from https://www.python.org/downloads/
+  2. Run installer: Select "Add Python to PATH" during installation
+  3. Restart PowerShell after installing
+  4. Verify: py --version
+
+STEP 2: RUN INITIAL SETUP
+================================================================================
+
+Open PowerShell as Administrator and navigate to the filament-inventory folder:
+
+  powershell> cd C:\Path\To\filament-inventory
+  
+Run the setup script:
+
+  powershell> .\setup_host_environment.bat
+  
+What this does:
+  ✓ Detects Python 3.10+ on your system
+  ✓ Creates a new .venv (virtual environment) in this folder
+  ✓ Installs all required packages from requirements.txt
+  ✓ Creates data/, logs/, and backups/ directories
+  ✓ Auto-generates API keys and session secrets
+  ✓ Verifies all core imports work (Flask, Streamlit, etc.)
+
+Expected output at the end:
+  [OK] Host setup completed.
+  [OK] Virtual environment: .venv
+  [OK] Runtime requirements installed.
+
+Troubleshooting:
+  - If you see "[Error] Python 3.10 or newer is required"
+    → Install Python 3.10+ from https://www.python.org/downloads/
+    
+  - If pip install fails with network errors
+    → Check internet connection
+    → Try running: py -m pip install --upgrade pip
+    
+  - If verification fails on core imports
+    → Run setup again: .\setup_host_environment.bat
+    → If still fails, check logs/startup.log
+
+STEP 3: START THE SERVICES
+================================================================================
+
+After setup completes successfully, start the services:
+
+  powershell> .\start_host_services.bat
+  
+This will:
+  ✓ Validate Python version in .venv
+  ✓ Launch the REST API (Waitress) on port 54837
+  ✓ Launch the Streamlit dashboard on port 54838
+  ✓ Bind API to 127.0.0.1 (local only by default)
+  ✓ Bind dashboard to 0.0.0.0 (network accessible by default)
+
+You should see two new PowerShell windows open:
+  - Window 1: "Filament API Service" (logs with JSON-formatted messages)
+  - Window 2: "Filament Dashboard Service" (Streamlit startup output)
+
+STEP 4: VERIFY SERVICES ARE RUNNING
+================================================================================
+
+In a new PowerShell window, run the health check:
+
+  powershell> .\check_host_services.bat
+  
+This will:
+  ✓ Verify launcher windows are present
+  ✓ Test API health endpoint (http://127.0.0.1:54837/)
+  ✓ Test dashboard root (http://127.0.0.1:54838/)
+
+Expected output:
+  API URL (http://127.0.0.1:54837/): REACHABLE
+  Dashboard URL (http://127.0.0.1:54838/): REACHABLE
+
+Troubleshooting:
+  - If services don't start:
+    → Check logs/startup.log for errors
+    → Verify ports 54837 and 54838 are not already in use
+    → Check Windows Firewall (dashboard may need network rule)
+    
+  - If dashboard shows "Connection Refused":
+    → Wait 5-10 seconds for Streamlit to initialize
+    → Try refreshing the browser (F5)
+
+STEP 5: ACCESS THE DASHBOARD
+================================================================================
+
+Open your web browser:
+
+  Local access (same PC):
+    http://127.0.0.1:54838
+
+  Remote access (from another PC on the network):
+    http://<host-pc-ip-address>:54838
+    (example: http://192.168.1.50:54838)
+
+First login credentials:
+  Username: admin
+  Password: (check setup output or data/users.json)
+
+ONGOING OPERATIONS
+================================================================================
+
+DAILY START:
+  powershell> .\start_host_services.bat
+  
+  Then access: http://127.0.0.1:54838 (or from network)
+
+DAILY STOP:
+  powershell> .\stop_host_services.bat
+  
+  Or manually close the PowerShell windows from the launcher
+
+HEALTH CHECK:
+  powershell> .\check_host_services.bat
+
+VIEW LOGS:
+  API logs:       logs/api.log
+  Startup logs:   logs/startup.log
+  Shutdown logs:  logs/shutdown.log
+
+ENVIRONMENT VARIABLES (Optional Tuning)
+================================================================================
+
+Set these before running start_host_services.bat to override defaults:
+
+  API Configuration:
+    $env:FILAMENT_API_HOST = "127.0.0.1"          # or "0.0.0.0" for network
+    $env:FILAMENT_API_PORT = "54837"
+    $env:WAITRESS_THREADS = "8"                    # worker threads (default: 8)
+
+  Dashboard Configuration:
+    $env:FILAMENT_DASHBOARD_HOST = "0.0.0.0"      # or "127.0.0.1" for local only
+    $env:FILAMENT_DASHBOARD_PORT = "54838"
+
+Example - expose API to network:
+  $env:FILAMENT_API_HOST = "0.0.0.0"
+  .\start_host_services.bat
+
+SENSITIVE FILES (Auto-Generated on First Run)
+================================================================================
+
+These files are created automatically and should be backed up:
+
+  data/api_key.txt              - Standard API key for print monitoring
+  data/admin_api_key.txt        - Admin API key for admin endpoints
+  data/session_secret.txt       - Flask session signing secret
+
+Backup location:  backups/ (created automatically)
+
+To backup manually:
+  powershell> (Get-Item data/).CreationTime; Copy-Item data -Destination "backups/data-backup-$(Get-Date -f 'yyyyMMdd-HHmm')" -Recurse
+
+TROUBLESHOOTING REFERENCE
+================================================================================
+
+Port already in use:
+  → Check what's using port 54837 or 54838
+  → Modify $env:FILAMENT_API_PORT or $env:FILAMENT_DASHBOARD_PORT
+  → Restart services
+
+API unreachable but window open:
+  → Check logs/api.log for startup errors
+  → Verify firewall isn't blocking port 54837
+  → Restart the API window manually
+
+Dashboard shows "Unable to connect to API":
+  → Verify API window is still running
+  → Check logs/api.log
+  → Try restarting dashboard window
+
+Setup fails on requirements:
+  → Check internet connection
+  → Run: py -m pip install --upgrade pip
+  → Run setup again: .\setup_host_environment.bat
+
+Python version mismatch:
+  → Ensure Python 3.10+ is installed: py --version
+  → Delete .venv and rerun setup if upgrading Python: rmdir /s .venv
+  → Then: .\setup_host_environment.bat
+
+CONTACT/SUPPORT
+================================================================================
+
+For detailed documentation, see README.md in this folder.
+
+For setup issues, check:
+  1. logs/startup.log - startup errors
+  2. logs/api.log - API runtime errors
+  3. This checklist - common issues above
+
+================================================================================

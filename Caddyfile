@@ -1,0 +1,10 @@
+{
+    admin 127.0.0.1:2019
+    auto_https off
+}
+
+# HTTP-only LAN reverse proxy for the Streamlit dashboard.
+# The Flask API remains host-local on 127.0.0.1:54837.
+http://filamentdashboard, http://filament-dashboard, http://filamentdashboard.local, http://localhost, http://127.0.0.1 {
+    reverse_proxy 127.0.0.1:54838
+}

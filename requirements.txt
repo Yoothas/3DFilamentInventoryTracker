@@ -1,0 +1,17 @@
+# Flask Web Server
+Flask>=3.0.0
+waitress>=3.0.0
+requests>=2.31.0
+filelock>=3.12.0
+
+# Streamlit Dashboard (optional - for Python dashboard)
+streamlit>=1.28.0
+pandas>=2.0.0
+plotly>=5.17.0
+
+# Bambu Lab Integration (optional - for printer monitoring)
+# Latest stable release line on PyPI is currently 1.x
+pybambu>=1.0.1,<2.0.0
+
+# Testing
+pytest>=7.0.0
